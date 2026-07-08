@@ -1,0 +1,4 @@
+<view class="info-row {{bordered ? 'bordered' : ''}}">
+    <text class="info-label">{{label}}</text>
+    <text class="info-value {{error ? 'error' : ''}}">{{value}}</text>
+</view>

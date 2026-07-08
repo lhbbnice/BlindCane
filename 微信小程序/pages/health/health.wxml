@@ -1,0 +1,108 @@
+<view class="container">
+    <view class="status-card">
+        <view class="status-left">
+            <view class="status-dot {{isConnected ? 'online' : ''}}"></view>
+            <view class="status-copy">
+                <text class="status-title">健康指数</text>
+                <text class="status-text">{{statusText}}</text>
+            </view>
+        </view>
+        <button class="refresh-button" bindtap="refreshData" loading="{{isLoading}}" disabled="{{isLoading}}">
+            刷新
+        </button>
+    </view>
+
+    <view class="empty-card" wx:if="{{!isConnected}}">
+        <text class="empty-title">等待设备连接</text>
+        <text class="empty-desc">健康页会读取监护页连接后的设备影子数据。</text>
+        <button class="connect-button" bindtap="connectInMonitor">去监护页连接</button>
+    </view>
+
+    <block wx:else>
+        <view class="score-section">
+            <view class="score-ring {{scoreClass}}" style="{{scoreRingStyle}}">
+                <view class="score-inner">
+                    <text class="score-value">{{healthScore}}</text>
+                    <text class="score-label">综合健康评分</text>
+                    <text class="score-level">{{scoreLabel}}</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="metrics-grid">
+            <view
+                class="metric-card state-{{item.state}}"
+                wx:for="{{metrics}}"
+                wx:key="key"
+            >
+                <view class="metric-header">
+                    <text class="metric-title">{{item.title}}</text>
+                    <text class="metric-state">{{item.stateText}}</text>
+                </view>
+                <view class="metric-value-row">
+                    <text class="metric-value">{{item.valueText}}</text>
+                    <text class="metric-unit">{{item.unit}}</text>
+                </view>
+                <view class="progress-track">
+                    <view class="progress-fill" style="{{item.progressStyle}}"></view>
+                </view>
+                <text class="metric-desc">{{item.description}}</text>
+            </view>
+        </view>
+
+        <view class="advice-card">
+            <view class="advice-header">
+                <view>
+                    <text class="advice-title">AI评估报告</text>
+                    <text class="advice-subtitle">基于设备实时指标生成，仅供监护参考</text>
+                    <text class="advice-source" wx:if="{{analysisSource}}">{{analysisSource}}</text>
+                </view>
+                <text class="advice-time" wx:if="{{responseTime}}">{{responseTime}}</text>
+            </view>
+
+            <view class="overview-grid" wx:if="{{overviewCards.length}}">
+                <view class="overview-card" wx:for="{{overviewCards}}" wx:key="key">
+                    <text class="overview-title">{{item.title}}</text>
+                    <text class="overview-score">{{item.scoreText}}</text>
+                    <text class="overview-level">{{item.level}}</text>
+                </view>
+            </view>
+
+            <view class="insight-section" wx:if="{{riskSummary.length}}">
+                <text class="insight-title">风险来源</text>
+                <view class="insight-line" wx:for="{{riskSummary}}" wx:key="key">
+                    <text class="insight-label">{{item.title}}</text>
+                    <text class="insight-text">{{item.reason}}</text>
+                </view>
+            </view>
+
+            <view class="insight-section" wx:if="{{trendSummary.length}}">
+                <text class="insight-title">最近 1 分钟趋势</text>
+                <view class="insight-line" wx:for="{{trendSummary}}" wx:key="key">
+                    <text class="insight-label">{{item.title}}</text>
+                    <text class="insight-text">{{item.summary}}</text>
+                </view>
+            </view>
+
+            <view class="advice-content" wx:if="{{adviceLines.length}}">
+                <view class="advice-line" wx:for="{{adviceLines}}" wx:key="*this">
+                    <view class="advice-bullet"></view>
+                    <text>{{item}}</text>
+                </view>
+            </view>
+
+            <view class="advice-empty" wx:else>
+                <text>{{hasDeviceData ? '正在生成健康评估，或点击下方按钮重新评估' : '暂无有效设备数据，刷新后再发起健康评估'}}</text>
+            </view>
+
+            <button
+                class="analyze-button"
+                bindtap="analyzeHealthData"
+                loading="{{isAnalyzing}}"
+                disabled="{{isAnalyzing || !hasDeviceData}}"
+            >
+                {{isAnalyzing ? '评估中' : '重新评估'}}
+            </button>
+        </view>
+    </block>
+</view>

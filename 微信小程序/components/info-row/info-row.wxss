@@ -1,0 +1,31 @@
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 14rpx 0;
+}
+
+.info-row.bordered {
+    border-bottom: 1rpx solid var(--border-subtle);
+}
+
+.info-label {
+    width: 214rpx;
+    font-size: 24rpx;
+    color: var(--text-muted);
+    font-weight: 400;
+    line-height: 1.5;
+    flex-shrink: 0;
+}
+
+.info-value {
+    flex: 1;
+    font-size: 24rpx;
+    color: var(--text-primary);
+    font-weight: 500;
+    line-height: 1.5;
+    word-break: break-all;
+}
+
+.info-value.error {
+    color: var(--danger);
+}

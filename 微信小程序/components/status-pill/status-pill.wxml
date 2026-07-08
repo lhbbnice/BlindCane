@@ -1,0 +1,4 @@
+<view class="status-pill">
+    <text class="status-label">{{label}}</text>
+    <text class="status-value type-{{type}}">{{value}}</text>
+</view>

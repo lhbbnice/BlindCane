@@ -1,0 +1,34 @@
+var TURN_POINT_REACH_THRESHOLD = 25;
+var TURN_POINT_PRE_SEND_THRESHOLD = 2;
+var TURN_POINT_DEDUPLICATE_THRESHOLD = 5;
+var GEOMETRY_TURN_ANGLE_THRESHOLD = 35;
+var GEOMETRY_TURN_LOOK_DISTANCE = 10;
+var GEOMETRY_TURN_MIN_DISTANCE = 8;
+var TRACKING_POLLING_INTERVAL = 5000;
+var NAV_POINT_COMMAND_NAME = 'nav_point';
+var LONGITUDE_PARA_NAME = 'Longi';
+var LATITUDE_PARA_NAME = 'Lati';
+
+module.exports = {
+    TURN_POINT_REACH_THRESHOLD: TURN_POINT_REACH_THRESHOLD,
+    TURN_POINT_PRE_SEND_THRESHOLD: TURN_POINT_PRE_SEND_THRESHOLD,
+    TURN_POINT_DEDUPLICATE_THRESHOLD: TURN_POINT_DEDUPLICATE_THRESHOLD,
+    GEOMETRY_TURN_ANGLE_THRESHOLD: GEOMETRY_TURN_ANGLE_THRESHOLD,
+    GEOMETRY_TURN_LOOK_DISTANCE: GEOMETRY_TURN_LOOK_DISTANCE,
+    GEOMETRY_TURN_MIN_DISTANCE: GEOMETRY_TURN_MIN_DISTANCE,
+    TRACKING_POLLING_INTERVAL: TRACKING_POLLING_INTERVAL,
+    NAV_POINT_COMMAND_NAME: NAV_POINT_COMMAND_NAME,
+    LONGITUDE_PARA_NAME: LONGITUDE_PARA_NAME,
+    LATITUDE_PARA_NAME: LATITUDE_PARA_NAME,
+    turnKeywords: ['左转', '右转', '掉头', '转弯', '向左', '向右'],
+    messages: {
+        routeUnavailable: '请先规划设备路线',
+        destinationUnavailable: '请先选择目标点',
+        turnPointUnavailable: '当前路线没有可下发的拐点',
+        trackingUnavailable: '当前路线没有可自动下发的拐点',
+        turnPointSent: '拐点已下发到设备',
+        routeCleared: '路线已清除',
+        trackingStarted: '自动下发已开启',
+        trackingStopped: '自动下发已停止'
+    }
+};

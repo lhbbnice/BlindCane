@@ -1,0 +1,186 @@
+<!--pages/navigation/navigation.wxml-->
+<view class="container">
+    <map
+        id="map"
+        class="map"
+        latitude="{{latitude}}"
+        longitude="{{longitude}}"
+        scale="16"
+        min-scale="4"
+        max-scale="18"
+        include-points="{{includePoints}}"
+        markers="{{markers}}"
+        circles="{{circles}}"
+        polyline="{{polyline}}"
+        bindmarkertap="onMarkerTap"
+        bindtap="collapseRoutePanel"
+        binderror="onMapError"
+    ></map>
+
+    <view class="route-summary" wx:if="{{hasRoute}}">
+        <view class="summary-item">
+            <text class="summary-label">距离</text>
+            <text class="summary-value">{{routeDistance}}</text>
+        </view>
+        <view class="summary-divider"></view>
+        <view class="summary-item">
+            <text class="summary-label">耗时</text>
+            <text class="summary-value">{{routeDuration}}</text>
+        </view>
+    </view>
+
+    <view class="route-config-panel {{routePanelExpanded ? 'route-config-panel-expanded' : 'route-config-panel-collapsed'}}" bindtap="expandRoutePanel">
+        <view class="route-panel-grabber"></view>
+
+        <view class="origin-section">
+            <text class="section-label">起点</text>
+            <view class="origin-fixed">
+                <text class="origin-fixed-main">{{originAddressName || '等待定位'}}</text>
+                <text wx:if="{{originAddressDetail && originAddressDetail != originAddressName}}" class="origin-fixed-detail">{{originAddressDetail}}</text>
+                <text class="origin-fixed-sub">{{lastUpdateTime ? lastUpdateTime : '等待定位'}}</text>
+            </view>
+        </view>
+
+        <view class="destination-header">
+            <text class="section-label">终点</text>
+            <text class="destination-value">{{destinationLabel}}</text>
+        </view>
+
+        <view class="route-panel-hint" wx:if="{{!routePanelExpanded}}">
+            <text class="route-panel-hint-text">点击展开搜索终点</text>
+        </view>
+
+        <view class="route-panel-body" wx:if="{{routePanelExpanded}}">
+            <view class="destination-search">
+                <input
+                    class="destination-input"
+                    placeholder="搜索终点，例如：图书馆"
+                    value="{{destinationKeyword}}"
+                    bindinput="onDestinationKeywordInput"
+                    confirm-type="search"
+                    bindconfirm="searchDestination"
+                />
+                <button class="search-button" bindtap="searchDestination" disabled="{{destinationSearchBusy || routeBusy}}">
+                    <text>{{destinationSearchBusy ? '搜索中' : '搜索'}}</text>
+                </button>
+            </view>
+
+            <view class="suggestion-list" wx:if="{{suggestionResults.length}}">
+                <view
+                    wx:for="{{suggestionResults}}"
+                    wx:key="id"
+                    class="suggestion-item"
+                    data-index="{{index}}"
+                    bindtap="selectSuggestion"
+                >
+                    <text class="suggestion-title">{{item.title}}</text>
+                    <text class="suggestion-address">{{item.address}}</text>
+                </view>
+            </view>
+
+            <view class="route-entry">
+                <button
+                    class="route-entry-button route-entry-shortcut"
+                    bindtap="startGuabangRoute"
+                    disabled="{{routeBusy || sendCommandBusy || navigationSessionActive}}"
+                >
+                    <text>挂榜食府</text>
+                </button>
+                <button
+                    class="route-entry-button"
+                    bindtap="startSelectedRoute"
+                    disabled="{{routeBusy || sendCommandBusy || navigationSessionActive || !selectedDestination}}"
+                >
+                    <text>{{navigationSessionActive ? '导航中' : '开始导航'}}</text>
+                </button>
+            </view>
+
+            <view class="route-status-strip" wx:if="{{routeBusy || hasRoute || routeError}}">
+                <text wx:if="{{routeBusy}}">路线规划中</text>
+                <text wx:elif="{{routeError}}">{{routeError}}</text>
+                <text wx:elif="{{navigationSessionActive}}">{{navigationSessionStatus || autoSendStatus || '导航中'}}</text>
+                <text wx:elif="{{trackingActive}}">{{autoSendStatus || '自动下发中'}}</text>
+                <text wx:elif="{{commandStatus}}">{{commandStatus}}</text>
+                <text wx:else>路线已就绪</text>
+            </view>
+
+            <view class="route-action-row" wx:if="{{hasRoute || routeError}}">
+                <button class="route-action-button end-button" bindtap="clearWalkingRoute">
+                    <text>结束导航</text>
+                </button>
+                <button class="route-action-button send-button" bindtap="sendNextTurnPoint" disabled="{{!canSendTurnPoint || sendCommandBusy}}">
+                    <text>{{sendCommandBusy ? '下发中' : '下发拐点'}}</text>
+                </button>
+                <button class="route-action-button auto-button" bindtap="toggleAutoTracking" disabled="{{!canStartTracking}}">
+                    <text>{{trackingActive ? '停止自动下发' : '开始自动下发'}}</text>
+                </button>
+            </view>
+
+            <view class="search-results" wx:if="{{destinationSearchResults.length}}">
+                <view
+                    wx:for="{{destinationSearchResults}}"
+                    wx:key="id"
+                    class="search-result {{selectedDestinationId == item.id ? 'active' : ''}}"
+                    data-index="{{index}}"
+                    bindtap="selectSearchDestination"
+                >
+                    <text class="search-result-title">{{item.title}}</text>
+                    <text class="search-result-address">{{item.address}}</text>
+                </view>
+            </view>
+
+            <view class="search-error" wx:if="{{destinationSearchError}}">
+                <text>{{destinationSearchError}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="details-panel" wx:if="{{showDetails}}">
+        <view class="panel-header">
+            <text class="panel-title">导航详情</text>
+        </view>
+
+        <info-row label="起点" value="{{locationSourceLabel}}"></info-row>
+        <info-row wx:if="{{originAddressDetail}}" label="详细地址" value="{{originAddressDetail}}"></info-row>
+        <info-row label="终点" value="{{destinationLabel}}"></info-row>
+        <info-row wx:if="{{rawLatitude}}" label="设备 WGS84 纬度" value="{{rawLatitude}}"></info-row>
+        <info-row wx:if="{{rawLongitude}}" label="设备 WGS84 经度" value="{{rawLongitude}}"></info-row>
+        <info-row label="地图纬度" value="{{deviceLatitude}}"></info-row>
+        <info-row label="地图经度" value="{{deviceLongitude}}"></info-row>
+        <info-row wx:if="{{routeDistance}}" label="路线距离" value="{{routeDistance}}"></info-row>
+        <info-row wx:if="{{routeDuration}}" label="预计耗时" value="{{routeDuration}}"></info-row>
+        <info-row wx:if="{{routeInstruction}}" label="首段指引" value="{{routeInstruction}}"></info-row>
+        <info-row wx:if="{{turnPointCount}}" label="拐点总数" value="{{turnPointCount}}"></info-row>
+        <info-row wx:if="{{turnPointProgressText}}" label="当前进度" value="{{turnPointProgressText}}"></info-row>
+        <info-row wx:if="{{nextTurnInstruction}}" label="下一个拐点" value="{{nextTurnInstruction}}"></info-row>
+        <info-row wx:if="{{nextTurnCoordinateText}}" label="下发经纬度" value="{{nextTurnCoordinateText}}"></info-row>
+        <info-row wx:if="{{autoSendStatus}}" label="自动下发" value="{{autoSendStatus}}"></info-row>
+        <info-row wx:if="{{navigationSessionStatus}}" label="导航状态" value="{{navigationSessionStatus}}"></info-row>
+        <info-row wx:if="{{navigationSessionProgressText}}" label="导航进度" value="{{navigationSessionProgressText}}"></info-row>
+        <info-row wx:if="{{lastTrackedCoordinateText}}" label="跟踪坐标" value="{{lastTrackedCoordinateText}}"></info-row>
+        <info-row wx:if="{{commandStatus}}" label="下发状态" value="{{commandStatus}}"></info-row>
+        <info-row wx:if="{{lastSentTurnPoint}}" label="最近下发" value="{{lastSentTurnPoint}}"></info-row>
+        <info-row wx:if="{{lastUpdateTime}}" label="更新时间" value="{{lastUpdateTime}}"></info-row>
+        <info-row wx:if="{{translateError}}" label="定位错误" value="{{translateError}}" error="{{true}}"></info-row>
+        <info-row wx:if="{{routeError}}" label="导航错误" value="{{routeError}}" error="{{true}}"></info-row>
+        <info-row wx:if="{{lastCommandError}}" label="下发错误" value="{{lastCommandError}}" error="{{true}}"></info-row>
+        <info-row wx:if="{{mapError}}" label="地图错误" value="{{mapError}}" error="{{true}}"></info-row>
+
+        <view class="detail-action-row">
+            <button class="send-turn-button" bindtap="sendNextTurnPoint" disabled="{{!canSendTurnPoint || sendCommandBusy}}">
+                <text>{{sendCommandBusy ? '下发中' : '下发下一个拐点'}}</text>
+            </button>
+            <button class="tracking-button" bindtap="toggleAutoTracking" disabled="{{!canStartTracking}}">
+                <text>{{trackingActive ? '停止自动下发' : '开始自动下发'}}</text>
+            </button>
+        </view>
+
+        <view class="panel-subtitle" wx:if="{{referenceDistances.length}}">参考点</view>
+        <info-row
+            wx:for="{{referenceDistances}}"
+            wx:key="id"
+            label="{{item.title}}"
+            value="{{item.distanceText}} / {{item.offsetText}}"
+        ></info-row>
+    </view>
+</view>

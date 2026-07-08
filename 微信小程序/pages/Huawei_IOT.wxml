@@ -1,0 +1,180 @@
+<!-- pages/Huawei_IOT.wxml -->
+<view class="monitor-page">
+    <view class="top-info">
+        <view class="status-chip">
+            <view class="status-dot {{isConnected ? 'online' : ''}}"></view>
+            <text>{{isConnected ? '在线监护' : '等待连接'}}</text>
+        </view>
+    </view>
+
+    <view class="main-card">
+        <view class="device-hero">
+            <view class="device-image-wrap">
+                <image class="device-image" src="/images/device/blind-stick.png" mode="aspectFit"></image>
+            </view>
+            <view class="device-copy">
+                <text class="device-title">导盲杖监护</text>
+            </view>
+        </view>
+
+        <view class="vital-row">
+            <view class="vital-block">
+                <text class="vital-label">{{uiText.heartRate}}</text>
+                <view class="vital-value-row">
+                    <text class="vital-value">{{heart || '--'}}</text>
+                    <text class="vital-unit">bpm</text>
+                </view>
+            </view>
+            <view class="vital-divider"></view>
+            <view class="vital-block">
+                <text class="vital-label">{{uiText.bloodOxygen}}</text>
+                <view class="vital-value-row">
+                    <text class="vital-value oxygen">{{oxyg || '--'}}</text>
+                    <text class="vital-unit">%</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="vital-row environment-vitals">
+            <view class="vital-block">
+                <text class="vital-label">{{uiText.temperature}}</text>
+                <view class="vital-value-row">
+                    <text class="vital-value temperature">{{temp || '--'}}</text>
+                    <text class="vital-unit">{{uiText.temperatureUnit}}</text>
+                </view>
+            </view>
+            <view class="vital-divider"></view>
+            <view class="vital-block">
+                <text class="vital-label">{{uiText.humidity}}</text>
+                <view class="vital-value-row">
+                    <text class="vital-value humidity">{{humi || '--'}}</text>
+                    <text class="vital-unit">%</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="safety-row">
+            <view class="safety-block {{fallActive ? 'danger' : 'safe'}}">
+                <view class="safety-icon-wrap {{fallActive ? 'pulse-danger' : ''}}">
+                    <text class="safety-icon">{{fallActive ? '!' : '✓'}}</text>
+                </view>
+                <text class="safety-label">跌倒检测</text>
+                <text class="safety-status">{{fallActive ? '已跌倒' : '正常'}}</text>
+            </view>
+            <view class="safety-block {{alarmActive ? 'danger' : 'safe'}}">
+                <view class="safety-icon-wrap {{alarmActive ? 'pulse-danger' : ''}}">
+                    <text class="safety-icon">{{alarmActive ? '!' : '✓'}}</text>
+                </view>
+                <text class="safety-label">紧急警报</text>
+                <text class="safety-status">{{alarmActive ? '已触发' : '正常'}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="weather-card">
+        <view class="weather-card-head">
+            <view class="weather-title-block">
+                <text class="weather-title">设备位置天气</text>
+                <text class="weather-subtitle">{{weatherLocationName || weatherCoordinateText || '按 GPS 坐标查询'}}</text>
+            </view>
+        </view>
+
+        <view class="weather-error" wx:if="{{weatherError}}">{{weatherError}}</view>
+        <view class="weather-now-row">
+            <view class="weather-now-main">
+                <text class="weather-temp">{{weatherCurrent.temperatureText}}</text>
+                <text class="weather-desc">{{weatherCurrent.weather}}</text>
+            </view>
+            <view class="weather-meta">
+                <text>风级 {{weatherCurrent.windText}}</text>
+            </view>
+        </view>
+
+        <view class="air-strip">
+            <view class="air-item">
+                <text class="air-label">AQI</text>
+                <text class="air-value">{{weatherAir.aqiText}}</text>
+            </view>
+            <view class="air-item">
+                <text class="air-label">空气</text>
+                <text class="air-value">{{weatherAir.levelText}}</text>
+            </view>
+            <view class="air-item">
+                <text class="air-label">PM2.5</text>
+                <text class="air-value">{{weatherAir.pm25Text}}</text>
+            </view>
+            <view class="air-item">
+                <text class="air-label">PM10</text>
+                <text class="air-value">{{weatherAir.pm10Text}}</text>
+            </view>
+        </view>
+
+        <scroll-view class="hourly-scroll" scroll-x="true">
+            <view class="hourly-list">
+                <view class="hourly-item" wx:for="{{weatherHours}}" wx:key="id">
+                    <text class="hour-time">{{item.timeText}}</text>
+                    <text class="hour-weather">{{item.weather}}</text>
+                    <text class="hour-temp">{{item.temperatureText}}</text>
+                </view>
+            </view>
+        </scroll-view>
+
+        <view class="weather-alerts">
+            <view class="weather-section-title">天气预警</view>
+            <view class="alert-item">
+                <text class="alert-title">{{weatherAlertSummary.title}}</text>
+                <text class="alert-level" wx:if="{{weatherAlertSummary.level}}">{{weatherAlertSummary.level}}</text>
+                <text class="alert-content">{{weatherAlertSummary.content}}</text>
+            </view>
+        </view>
+
+        <text class="weather-update-time">更新 {{weatherUpdateTime || '--'}}</text>
+    </view>
+
+    <view class="info-cards">
+        <view class="info-card span-full">
+            <view class="info-card-head">
+                <text class="info-icon location">位</text>
+                <text class="info-label">{{uiText.deviceLocation}}</text>
+            </view>
+            <view class="address-block">
+                <text class="address-name {{deviceAddressError ? 'error' : ''}}">{{deviceAddressName || deviceAddressStatusText}}</text>
+                <text wx:if="{{deviceAddressDetail && deviceAddressDetail != deviceAddressName}}" class="address-detail">{{deviceAddressDetail}}</text>
+                <text wx:if="{{deviceAddressUpdateTime}}" class="address-time">{{deviceAddressUpdateTime}}</text>
+                <text class="address-error" wx:if="{{deviceAddressError}}">{{deviceAddressError}}</text>
+            </view>
+        </view>
+    </view>
+
+    <text class="command-feedback error" wx:if="{{lastCommandError}}">{{lastCommandError}}</text>
+
+    <!-- 跌倒警报弹窗 -->
+    <view class="alert-modal-mask" wx:if="{{showFallModal}}" bindtap="closeFallModal">
+        <view class="alert-modal fall-modal" catchtap="">
+            <view class="alert-modal-pulse"></view>
+            <view class="alert-modal-icon fall-icon">
+                <text>⚠</text>
+            </view>
+            <text class="alert-modal-title">跌倒警报</text>
+            <text class="alert-modal-desc">检测到设备使用者可能已跌倒，请立即确认安全状况！</text>
+            <view class="alert-modal-btn fall-btn" bindtap="closeFallModal">
+                <text>我已知晓</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 紧急警报弹窗 -->
+    <view class="alert-modal-mask" wx:if="{{showAlarmModal}}" bindtap="closeAlarmModal">
+        <view class="alert-modal alarm-modal" catchtap="">
+            <view class="alert-modal-pulse alarm-pulse"></view>
+            <view class="alert-modal-icon alarm-icon">
+                <text>🚨</text>
+            </view>
+            <text class="alert-modal-title">紧急警报</text>
+            <text class="alert-modal-desc">设备使用者已触发紧急求助信号，请立即联系并确认情况！</text>
+            <view class="alert-modal-btn alarm-btn" bindtap="closeAlarmModal">
+                <text>我已知晓</text>
+            </view>
+        </view>
+    </view>
+</view>

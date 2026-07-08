@@ -1,0 +1,57 @@
+/**app.wxss — Supabase-inspired design tokens**/
+
+page {
+    --bg-primary: #171717;
+    --bg-card: #1e1e1e;
+    --bg-card-hover: #242424;
+    --border-subtle: #242424;
+    --border-standard: #2e2e2e;
+    --border-prominent: #363636;
+    --text-primary: #fafafa;
+    --text-secondary: #b4b4b4;
+    --text-muted: #898989;
+    --brand-green: #3ecf8e;
+    --brand-green-dim: #00c573;
+    --green-border: rgba(62, 207, 142, 0.3);
+    --green-bg: rgba(62, 207, 142, 0.08);
+    --surface-glass: rgba(23, 23, 23, 0.88);
+    --danger: #ef5350;
+    --warning: #f29b2b;
+    --danger-bg: rgba(239, 83, 80, 0.1);
+    --warning-bg: rgba(242, 155, 43, 0.1);
+
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    font-size: 28rpx;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: light) {
+    page {
+        --bg-primary: #f8f9fa;
+        --bg-card: #ffffff;
+        --bg-card-hover: #f0f0f0;
+        --border-subtle: #e8e8e8;
+        --border-standard: #d4d4d4;
+        --border-prominent: #c0c0c0;
+        --text-primary: #171717;
+        --text-secondary: #666666;
+        --text-muted: #898989;
+        --brand-green: #2e9e6e;
+        --brand-green-dim: #00a060;
+        --green-border: rgba(46, 158, 110, 0.2);
+        --green-bg: rgba(46, 158, 110, 0.06);
+        --surface-glass: rgba(255, 255, 255, 0.92);
+        --danger: #d84315;
+        --warning: #e68a00;
+        --danger-bg: rgba(216, 67, 21, 0.06);
+        --warning-bg: rgba(230, 138, 0, 0.06);
+    }
+}
+
+.container {
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+}

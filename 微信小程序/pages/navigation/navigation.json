@@ -1,0 +1,5 @@
+{
+    "usingComponents": {
+        "info-row": "/components/info-row/info-row"
+    }
+}

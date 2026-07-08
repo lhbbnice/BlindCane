@@ -1,0 +1,52 @@
+{
+    "pages": [
+        "pages/Huawei_IOT",
+        "pages/navigation/navigation",
+        "pages/health/health"
+    ],
+    "window": {
+        "backgroundTextStyle": "dark",
+        "navigationBarBackgroundColor": "@navBg",
+        "navigationBarTitleText": "导盲杖",
+        "navigationBarTextStyle": "@navText"
+    },
+    "darkmode": true,
+    "themeLocation": "theme.json",
+    "requiredPrivateInfos": [
+        "getLocation"
+    ],
+    "permission": {
+        "scope.userLocation": {
+            "desc": "用于获取当前位置并规划步行路线"
+        }
+    },
+    "style": "v2",
+    "subPackages": [],
+    "sitemapLocation": "sitemap.json",
+    "tabBar": {
+        "color": "@tabBarColor",
+        "selectedColor": "@tabBarSelectedColor",
+        "backgroundColor": "@tabBarBg",
+        "borderStyle": "@tabBarBorder",
+        "list": [
+            {
+                "pagePath": "pages/Huawei_IOT",
+                "text": "监护",
+                "iconPath": "images/tabbar/care.png",
+                "selectedIconPath": "images/tabbar/care_active.png"
+            },
+            {
+                "pagePath": "pages/navigation/navigation",
+                "text": "导航",
+                "iconPath": "images/tabbar/nav.png",
+                "selectedIconPath": "images/tabbar/nav_active.png"
+            },
+            {
+                "pagePath": "pages/health/health",
+                "text": "健康",
+                "iconPath": "images/tabbar/health.png",
+                "selectedIconPath": "images/tabbar/health_active.png"
+            }
+        ]
+    }
+}
